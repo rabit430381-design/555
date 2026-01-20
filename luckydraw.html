@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚾ 專屬獎勵抽獎器</title>
+    <style>
+        :root {
+            --gold: #f59e0b;
+            --silver: #94a3b8;
+            --bg: #111827;
+        }
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #1f2937;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid #374151;
+        }
+        .prize-list {
+            text-align: left;
+            font-size: 0.85rem;
+            background: #111827;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #374151;
+        }
+        .draw-btn {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+        .draw-btn:hover:not(:disabled) { transform: scale(1.02); filter: brightness(1.1); }
+        .draw-btn:disabled { background: #4b5563; cursor: not-allowed; opacity: 0.7; }
+
+        #display {
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 20px 0;
+            border: 2px dashed #4b5563;
+            border-radius: 15px;
+            color: var(--gold);
+            padding: 10px;
+            line-height: 1.4;
+        }
+        .celebrate { animation: shake 0.5s ease-in-out infinite; color: #fbbf24 !important; }
+        @keyframes shake {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🏆 隨機獎勵抽取</h2>
+    <div class="prize-list" id="prizePreview"></div>
+    <div id="display">準備好抽獎了嗎？</div>
+    <button class="draw-btn" id="btn" onclick="startDraw()">立即抽取</button>
+</div>
+
+<script>
+    // 根據您的圖片順序與機率設定 (總和為 100%)
+    const prizes = [
+        { name: "ALL卓越球員禮包 x1", weight: 1 },
+        { name: "Exclusive 簽名球員禮包 x1", weight: 1 },
+        { name: "白金教練許願引進券 x1", weight: 3 },
+        { name: "階級提升券 x1", weight: 3 },
+        { name: "白金技能教練引進券 x1", weight: 6 },
+        { name: "簽名球員禮包(球隊選擇) x1", weight: 8 },
+        { name: "高級傳說技能變更券 x1", weight: 9 },
+        { name: "高級技能選擇變更券 x3", weight: 10 },
+        { name: "高級技能變更保護券 x5", weight: 20 },
+        { name: "高級技能變更券 x5", weight: 20 },
+        { name: "基本道具禮包 (其他)", weight: 19 }
+    ];
+
+    // 初始化顯示獎項清單
+    const preview = document.getElementById('prizePreview');
+    prizes.forEach(p => {
+        preview.innerHTML += `<div style="margin-bottom:4px; border-bottom:1px solid #2d3748; padding-bottom:2px;">• ${p.name} <span style="float:right; color:#94a3b8;">${p.weight}%</span></div>`;
+    });
+
+    function startDraw() {
+        const btn = document.getElementById('btn');
+        const display = document.getElementById('display');
+        
+        btn.disabled = true;
+        display.classList.remove('celebrate');
+        
+        let counter = 0;
+        const totalSpins = 20; // 動畫跳動次數
+        
+        // 1. 跑動中的隨機動畫效果
+        const timer = setInterval(() => {
+            const randomIndex = Math.floor(Math.random() * prizes.length);
+            display.innerText = prizes[randomIndex].name;
+            counter++;
+
+            if (counter >= totalSpins) {
+                clearInterval(timer);
+                // 2. 動畫結束後，計算最終得獎結果
+                determineWinner();
+            }
+        }, 80);
+    }
+
+    function determineWinner() {
+        const display = document.getElementById('display');
+        const btn = document.getElementById('btn');
+        
+        // 隨機數 0-100
+        const rand = Math.random() * 100;
+        let cumulative = 0;
+        let winner = prizes[prizes.length - 1].name; // 預設為最後一個
+
+        for (const prize of prizes) {
+            cumulative += prize.weight;
+            if (rand <= cumulative) {
+                winner = prize.name;
+                break;
+            }
+        }
+
+        display.innerText = "🎊 " + winner + " 🎊";
+        display.classList.add('celebrate');
+        btn.disabled = false;
+    }
+</script>
+
+</body>
+</html>
